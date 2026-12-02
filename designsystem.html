@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creating a scalable design system for product growth — Leah Ma Design</title>
+<meta name="description" content="Case study: evolving the MetricsManager Pro design system with scalable tokens, data-visualization colors and documented components.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Creating a scalable design system for product growth — Leah Ma Design">
+<meta property="og:description" content="Case study: evolving the MetricsManager Pro design system with scalable tokens, data-visualization colors and documented components.">
+<meta property="og:image" content="https://www.leahmadesign.com/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Creating a scalable design system for product growth — Leah Ma Design">
+<meta name="twitter:description" content="Case study: evolving the MetricsManager Pro design system with scalable tokens, data-visualization colors and documented components.">
+<meta name="twitter:image" content="https://www.leahmadesign.com/assets/og-image.png">
+<link rel="icon" href="/assets/favicon-light.png" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon-dark.png" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/case-study.css">
+</head>
+<body>
+
+<header class="header" id="header">
+  <div class="header__blur"></div>
+  <div class="header__inner">
+    <a class="logo" href="/" aria-label="Leah Ma Design — home">
+      <svg viewBox="0 0 75 35" aria-hidden="true"><path d="M 35.909 0 C 26.89 0 23.884 6.123 23.884 6.123 C 23.884 6.123 14.987 3.113 9.855 5.103 C 6.404 6.44 3.949 7.121 1.838 10.206 C -1.529 15.121 0.287 21.432 2.84 25.514 C 6.512 31.384 12.149 33.45 18.873 34.699 C 27.802 36.358 38.915 30.617 38.915 30.617 C 38.915 30.617 58.046 36.832 65.971 31.637 C 71.727 27.863 75.22 23.297 74.989 16.329 C 74.887 13.267 74.989 9.852 68.977 5.103 C 61.962 -0.437 49.938 6.123 49.938 6.123 C 49.938 6.123 44.927 0 35.909 0 Z" fill="#000"/></svg>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="pill" href="/">Work</a>
+      <a class="pill" href="/extra">Extra</a>
+      <a class="pill" href="/about">About</a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+      <svg class="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4.75 5.75h14.5M4.75 12h14.5M4.75 18.25h14.5"/></svg>
+      <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+    </button>
+  </div>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Main mobile">
+    <a class="pill" href="/">Work</a>
+    <a class="pill" href="/extra">Extra</a>
+    <a class="pill" href="/about">About</a>
+  </nav>
+</header>
+
+<main>
+<div class="cs" style="--accent:rgb(248, 233, 184)">
+  <section class="cs-hero"><img src="/assets/cs/designsystem/01.webp" alt="MetricsManager Pro Design System v2 on a yellow background" width="2400" height="970"></section>
+
+  <section class="cs-intro">
+    <aside class="cs-meta">
+      <h5>Timespan</h5><p>Oct 2024 - Apr 2025</p>
+      <h5>Team</h5><p>2 Product Designer<br>1 Front-End Developer</p>
+      <h5>Tools</h5><p>Figma<br>Storybook</p>
+    </aside>
+    <div class="cs-intro__main">
+      <h1>Creating a scalable design system for product growth</h1>
+      <div class="tags"><span class="tag">Design System</span><span class="tag">Tokens</span><span class="tag">Components</span></div>
+      <div class="cs-field"><h5>My Role</h5><p>I led the evolution of the design system by defining scalable design tokens, expanding the color system for data visualization, creating reusable component variants, and improving documentation to support designers and developers.</p></div>
+      <div class="cs-field"><h5>Problem</h5><p>As the product suite grew, the existing design system struggled to scale. The color system lacked the flexibility needed for complex data visualizations, while component structures and token naming conventions were inconsistent, making it difficult to maintain and extend across products.</p></div>
+      <div class="cs-field"><h5>Challenge</h5><p>How might we create a scalable design system that supports growing product needs, enables consistent data visualization, and provides a flexible foundation for future features and products?</p></div>
+    </div>
+  </section>
+
+  <section class="cs-showcase" style="--pad:150px">
+      <div style="--mt:160px"><img class="cs-media" src="/assets/cs/designsystem/02.webp" alt="Design system overview" width="2048" height="700" style="aspect-ratio:1140/390"></div>
+      <div style="--mt:24px"><img class="cs-media" src="/assets/cs/designsystem/03.webp" alt="Token architecture" width="1876" height="1680" style="aspect-ratio:1140/672;object-position:50% 0%" loading="lazy"></div>
+      <div class="cs-text" style="--mt:46px;--tw:60%"><h3>Scalable token architecture</h3><p>Built on a foundation of primitive, semantic, and component tokens, the system is designed to scale efficiently, support future product growth, and accommodate complex data visualization needs.</p></div>
+      <div style="--mt:150px"><img class="cs-media square" src="/assets/cs/designsystem/04.webp" alt="Primitive, semantic and component tokens" width="1762" height="550" style="aspect-ratio:1140/356" loading="lazy"></div>
+      <div style="--mt:45px"><img class="cs-media square" src="/assets/cs/designsystem/05.webp" alt="Token naming examples" width="1762" height="643" style="aspect-ratio:1140/416" loading="lazy"></div>
+      <div class="cs-text right" style="--mt:62px;--tw:60%"><h3>Improved token naming conventions</h3><p>Restructured token naming to be more consistent, scalable, and reusable across components. Organizing tokens by purpose improved clarity, reduced ambiguity, and made the system easier to maintain as the product grew.</p></div>
+      <div style="--mt:150px"><img class="cs-media square" src="/assets/cs/designsystem/06.webp" alt="Token naming conventions" width="2048" height="1043" style="aspect-ratio:1140/581" loading="lazy"></div>
+      <div class="cs-text" style="--mt:60px;--tw:60%"><h3>Establishing a flexible typography system</h3><p>The previous typography system relied on component-specific naming, limiting reusability and scalability. By introducing semantic typography tokens and standardized text styles, the same typography system could be applied consistently across products while remaining flexible for future growth.</p></div>
+      <div class="cs-row" style="--mt:150px"><div style="--w:49.56%"><img class="cs-media square" src="/assets/cs/designsystem/07.webp" alt="Typography tokens" width="982" height="821" style="aspect-ratio:565/472" loading="lazy"></div><div style="--w:49.56%"><img class="cs-media square" src="/assets/cs/designsystem/08.webp" alt="Text styles" width="820" height="835" style="aspect-ratio:565/472" loading="lazy"></div></div>
+      <div class="cs-imgtext" style="--mt:24px;--w:49.9%"><div><img class="cs-media square" src="/assets/cs/designsystem/09.webp" alt="Accessibility contrast testing" width="683" height="500" style="aspect-ratio:569/416" loading="lazy"></div><div class="cs-text"><h3>Accessibility compliance test</h3><p>Accessibility was embedded into the design system from the start. Through WCAG AA contrast testing and standardized color palettes for light and dark modes, we created a scalable foundation that supports accessible experiences across all products and components.</p></div></div>
+      <div class="cs-row" style="--mt:151px"><div style="--w:49.56%"><img class="cs-media square" src="/assets/cs/designsystem/10.webp" alt="Light mode palette" width="893" height="774" style="aspect-ratio:565/490" loading="lazy"></div><div style="--w:49.56%"><img class="cs-media square" src="/assets/cs/designsystem/11.webp" alt="Dark mode palette" width="1130" height="952" style="aspect-ratio:565/476" loading="lazy"></div></div>
+      <div class="cs-text" style="--mt:39px;--tw:60%"><h3>Component documentation</h3><p>For each component, I documented its usage, properties, and variants, along with examples in both light and dark modes, ensuring that anyone accessing the design system can clearly understand how the component functions.</p></div>
+      <div style="--mt:150px"><img class="cs-media square" src="/assets/cs/designsystem/12.webp" alt="Component documentation page" width="1338" height="830" style="aspect-ratio:1140/707" loading="lazy"></div>
+      <div class="cs-text right" style="--mt:39px;--tw:60%"><h3>Source of Truth, Content Guideline</h3><p>We also created a content guideline to ensure consistency across all details. For example, it defines casing rules, unit formatting, decimal precision, time formats, and other writing standards.</p></div>
+      <div style="--mt:150px"><img class="cs-media square" src="/assets/cs/designsystem/13.webp" alt="Content guideline" width="2048" height="1026" style="aspect-ratio:1140/571" loading="lazy"></div>
+      <div class="cs-text" style="--mt:39px;--tw:60%"><h3>Aligning Storybook with<br>Design System V2</h3><p>During the final phase, I coordinated closely with the Storybook developer to ensure all design updates were fully aligned. Once the design system was finalized, we updated our Storybook UI library to reflect Design System V2.</p></div>
+  </section>
+
+  <section class="cs-section">
+    <h2 class="cs-label">What did I learn?</h2>
+    <div class="cs-col">
+      <h3>Designing Systems That Adapt</h3>
+      <p>The acquisition by Weir Group required us to align our products with a new brand identity. Through this process, I learned the importance of building a flexible design system structure that can adapt to organizational changes without requiring a complete redesign.</p>
+      <img class="cs-media" src="/assets/cs/designsystem/14.webp" alt="Rebranding the design system" width="1290" height="690" style="aspect-ratio:645/320" loading="lazy">
+      <h3>Early alignment drives success</h3>
+      <p>I learned the importance of involving front-end developers early when building a design system. Close collaboration ensured our Figma components, design tokens, and Storybook implementation were structured consistently, reducing rework and creating a smoother handoff process between design and development.</p>
+    </div>
+  </section>
+
+  <section class="cs-impact">
+    <h3>Positive Impact</h3>
+    <h3>What difference did we make?</h3>
+    <div class="cs-stats">
+      <div class="cs-stat"><h4>More than</h4><div class="num"><b data-count="40">40</b><span>%</span></div><p>Increase in design consistency across the app</p></div>
+      <div class="cs-stat"><h4>More than</h4><div class="num"><b data-count="60">60</b><span>+</span></div><p>Components built and documented</p></div>
+      <div class="cs-stat"><h4>More than</h4><div class="num"><b data-count="4">4</b></div><p>Token systems rebuilt and scaled</p></div>
+    </div>
+  </section>
+  <div class="cs-end" style="--end:160px"></div>
+</div>
+</main>
+
+<footer class="footer">
+  <div class="footer__top">
+    <h2><span>Thanks for stargazing ;)</span><span>Let's make something that shines!</span></h2>
+    <nav class="footer__links" aria-label="Contact">
+      <a href="mailto:leahma1208@gmail.com">Email</a>
+      <a href="https://drive.google.com/file/d/1mbTNnfmlfLtLd9d5lgKzDNdz5J9suIlD/view?usp=sharing" target="_blank" rel="noopener">Resume</a>
+      <a href="https://www.linkedin.com/in/leahma/" target="_blank" rel="noopener">LinkedIn</a>
+    </nav>
+  </div>
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <p class="copyright">Copyright 2026 by Leah Ma</p>
+</footer>
+
+<script src="/assets/site.js"></script>
+<script>
+(function () {
+  /* YouTube: load the player only when clicked. */
+  document.querySelectorAll('.cs-yt').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + b.dataset.yt + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      f.allowFullscreen = true; f.title = b.getAttribute('aria-label');
+      b.appendChild(f); b.classList.add('playing');
+    }, { once: true });
+  });
+  /* Videos: play while on screen, pause when scrolled away (autoplay attribute is the no-JS fallback). */
+  var vids = document.querySelectorAll('video.cs-media');
+  if ('IntersectionObserver' in window) {
+    var vo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { var pr = e.target.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        else e.target.pause();
+      });
+    }, { threshold: 0.25 });
+    vids.forEach(function (v) { vo.observe(v); });
+  }
+  /* Count-up numbers in the impact section, once they scroll into view. */
+  var nums = document.querySelectorAll('[data-count]');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  nums.forEach(function (n) { n.textContent = '0'; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      var el = e.target, end = +el.dataset.count, t0 = performance.now(), dur = 1400;
+      (function tick(t) {
+        var k = Math.min(1, (t - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - k, 3)));
+        el.textContent = v;
+        if (k < 1) requestAnimationFrame(tick);
+      })(t0);
+    });
+  }, { threshold: 0.6 });
+  nums.forEach(function (n) { io.observe(n); });
+})();
+</script>
+</body>
+</html>

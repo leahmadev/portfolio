@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About — Leah Ma Design</title>
+<meta name="description" content="About Leah Ma, a product designer in Vancouver, BC: the tools she uses and her journey so far.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="About — Leah Ma Design">
+<meta property="og:description" content="About Leah Ma, a product designer in Vancouver, BC: the tools she uses and her journey so far.">
+<meta property="og:image" content="https://www.leahmadesign.com/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="About — Leah Ma Design">
+<meta name="twitter:description" content="About Leah Ma, a product designer in Vancouver, BC: the tools she uses and her journey so far.">
+<meta name="twitter:image" content="https://www.leahmadesign.com/assets/og-image.png">
+<link rel="icon" href="/assets/favicon-light.png" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/assets/favicon-dark.png" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.about-hero { display: flex; align-items: center; gap: 40px; padding: 0 100px; }
+  .about-hero__text { flex: 1 1 0; display: flex; flex-direction: column; gap: 11px; }
+  .about-hero__intro { font: 400 18px/1.4 var(--sans); color: var(--ink-2); }
+  .about-hero h1 { font: 400 36px/1 var(--serif); letter-spacing: -0.04em; color: var(--ink); max-width: 390px; }
+  .about-hero .board { flex: 0 0 600px; height: 664px; }
+
+  .polaroid {
+    width: 100%; height: 100%; background: #fff; border-radius: 4px; padding: 10px 10px 32px; position: relative;
+    border: 1px solid rgba(0,0,0,.04);
+    box-shadow: 0 1px 3px rgba(0,0,0,.15), 0 4px 12px rgba(0,0,0,.08);
+  }
+  .polaroid__photo { width: 100%; height: 100%; background: rgb(232,224,214); border-radius: 2px; overflow: hidden; box-shadow: inset 0 0 8px rgba(0,0,0,.08); }
+  .polaroid__photo img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .polaroid figcaption { position: absolute; left: 16px; bottom: 8px; font: 500 11px/1.3 var(--sans); color: rgb(102,102,102); }
+  .polaroid::after {
+    content: ""; position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; pointer-events: none;
+    background: linear-gradient(315deg, rgba(0,0,0,.08) 50%, #fff 50%);
+  }
+
+  .tools { display: flex; align-items: center; justify-content: center; gap: 40px; margin-top: 78px; }
+  .tools h2 { font: 400 36px/1 var(--serif); letter-spacing: -0.04em; color: var(--ink); }
+  .dock {
+    --icon: 64px; --gap: 32px;
+    display: flex; align-items: flex-end; gap: var(--gap); padding: 11px 16px 12px; border-radius: 24px;
+    border: 1px solid rgba(255,255,255,.3);
+    background: linear-gradient(160deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.1) 100%);
+    -webkit-backdrop-filter: blur(28px) saturate(2) brightness(1.05); backdrop-filter: blur(28px) saturate(2) brightness(1.05);
+    box-shadow: 0 0 0 .5px rgba(0,0,0,.08), 0 8px 32px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.1),
+                inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(0,0,0,.06), inset 0 0 24px rgba(255,255,255,.1);
+    list-style: none;
+  }
+  .dock li { position: relative; width: var(--icon); height: var(--icon); flex: none; transition: width .12s ease-out, height .12s ease-out; }
+  .dock img { width: 100%; height: 100%; object-fit: contain; border-radius: 20px; }
+  .dock__label {
+    position: absolute; left: 50%; bottom: calc(100% + 13px); transform: translateX(-50%);
+    padding: 8px; border-radius: 6px; white-space: nowrap; pointer-events: none;
+    background: rgba(0,0,0,.7); color: rgba(255,255,255,.8); font: 400 16px/1.1 sans-serif;
+    -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); box-shadow: 0 2px 4px rgba(0,0,0,.1);
+    opacity: 0; transition: opacity .15s ease;
+  }
+  .dock li.active .dock__label { opacity: 1; }
+
+  .journey { padding: 110px 100px 140px; }
+  .journey__head { display: flex; justify-content: flex-end; align-items: center; gap: 20px; height: 37px; margin-bottom: 60px; }
+  .journey__head img { width: 37px; height: 37px; }
+  .journey__head h2 { font: 400 36px/1 var(--serif); letter-spacing: -0.04em; color: var(--ink); }
+  .journey__row {
+    display: grid; grid-template-columns: 38% 1fr 180px; column-gap: 40px; align-items: center;
+    padding: 28px 0 27px; border-bottom: 1px solid rgb(83,83,82);
+    font: 400 18px/1.2 var(--sans); letter-spacing: -0.04em; color: rgb(17,17,17);
+  }
+  .journey__row:last-child { border-bottom: 0; padding-bottom: 28px; }
+  .journey__row span:last-child { text-align: right; }
+
+  @media (max-width: 1199.98px) {
+    .about-hero { flex-direction: column; align-items: stretch; gap: 10px; padding: 50px 100px 0; }
+    .about-hero__text { gap: 10px; }
+    .about-hero h1 { font-size: 30px; }
+    .about-hero .board { flex: none; width: 600px; max-width: 100%; margin: 0 auto; }
+    .tools { margin-top: 59px; }
+    .tools h2 { font-size: 30px; }
+    .dock { --icon: 31px; }
+    .dock img { border-radius: 10px; }
+    .journey__head h2 { font-size: 30px; }
+    .journey { padding: 110px 100px 139px; }
+  }
+  @media (max-width: 809.98px) {
+    .about-hero { padding: 50px 30px 0; }
+    .about-hero h1 { font-size: 25px; max-width: 100%; }
+    .about-hero .board { width: 330px; }
+    .tools { flex-direction: column; gap: 53px; margin-top: 0; }
+    .tools h2 { font-size: 25px; }
+    .dock { --icon: 21px; --gap: 11px; }
+    .dock img { border-radius: 7px; }
+    .journey { padding: 66px 24px 112px; }
+    .journey__head { margin-bottom: 38px; }
+    .journey__head h2 { font-size: 25px; }
+    .journey__row { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px 0 23px; }
+    .journey__row:last-child { padding-bottom: 24px; }
+    .journey__row span:nth-child(1) { font-size: 17px; line-height: 1.3; }
+    .journey__row span:nth-child(2) { font-size: 15px; line-height: 1.35; color: rgba(17,17,17,.72); }
+    .journey__row span:nth-child(3) { font-size: 14px; line-height: 1.35; color: rgba(17,17,17,.56); text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header" id="header">
+  <div class="header__blur"></div>
+  <div class="header__inner">
+    <a class="logo" href="/" aria-label="Leah Ma Design — home">
+      <svg viewBox="0 0 75 35" aria-hidden="true"><path d="M 35.909 0 C 26.89 0 23.884 6.123 23.884 6.123 C 23.884 6.123 14.987 3.113 9.855 5.103 C 6.404 6.44 3.949 7.121 1.838 10.206 C -1.529 15.121 0.287 21.432 2.84 25.514 C 6.512 31.384 12.149 33.45 18.873 34.699 C 27.802 36.358 38.915 30.617 38.915 30.617 C 38.915 30.617 58.046 36.832 65.971 31.637 C 71.727 27.863 75.22 23.297 74.989 16.329 C 74.887 13.267 74.989 9.852 68.977 5.103 C 61.962 -0.437 49.938 6.123 49.938 6.123 C 49.938 6.123 44.927 0 35.909 0 Z" fill="#000"/></svg>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="pill" href="/">Work</a>
+      <a class="pill" href="/extra">Extra</a>
+      <a class="pill" href="/about">About</a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+      <svg class="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4.75 5.75h14.5M4.75 12h14.5M4.75 18.25h14.5"/></svg>
+      <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+    </button>
+  </div>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Main mobile">
+    <a class="pill" href="/">Work</a>
+    <a class="pill" href="/extra">Extra</a>
+    <a class="pill" href="/about">About</a>
+  </nav>
+</header>
+
+<main>
+<section class="about-hero">
+    <div class="about-hero__text">
+      <p class="about-hero__intro">Yay, you want to learn more about me?</p>
+      <h1>I'm a designer who prioritizes user needs and creates simple, intuitive interfaces.</h1>
+    </div>
+    <div class="board" data-ref="600,664|600,664|330,664" aria-label="Photos">
+      <div class="note" data-pos="65.0,125.8|65.0,125.8|44.5,86.4" style="width:151px;height:186px;z-index:1;--r:1.88deg">
+        <div class="note__pin"></div><div class="note__shadow"></div>
+        <div class="note__body"><figure class="polaroid"><div class="polaroid__photo"><img src="/assets/about/david-hockney.jpg" alt="David Hockney" width="360" height="480" draggable="false"></div><figcaption>David Hockney &lt;3</figcaption></figure></div>
+      </div>
+      <div class="note" data-pos="212.4,112.0|212.4,112.0|116.3,77.2" style="width:151px;height:186px;z-index:2;--r:-2.43deg">
+        <div class="note__pin"></div><div class="note__shadow"></div>
+        <div class="note__body"><figure class="polaroid"><div class="polaroid__photo"><img src="/assets/about/hawaii.jpg" alt="Hawaii Trip" width="360" height="480" draggable="false"></div><figcaption>Hawaii Trip :)</figcaption></figure></div>
+      </div>
+      <div class="note" data-pos="383.7,124.6|383.7,124.6|69.9,240.3" style="width:151px;height:186px;z-index:3;--r:0.24deg">
+        <div class="note__pin"></div><div class="note__shadow"></div>
+        <div class="note__body"><figure class="polaroid"><div class="polaroid__photo"><img src="/assets/about/night-skiing.jpg" alt="Night skiing" width="360" height="480" draggable="false"></div><figcaption>Night skiing!</figcaption></figure></div>
+      </div>
+      <div class="note" data-pos="78.7,319.0|78.7,319.0|116.2,215.2" style="width:151px;height:186px;z-index:4;--r:2.52deg">
+        <div class="note__pin"></div><div class="note__shadow"></div>
+        <div class="note__body"><figure class="polaroid"><div class="polaroid__photo"><img src="/assets/about/running-sunset.jpg" alt="Running at sunset" width="360" height="480" draggable="false"></div><figcaption>Running at sunset</figcaption></figure></div>
+      </div>
+      <div class="note" data-pos="246.4,351.0|246.4,351.0|67.9,391.2" style="width:151px;height:186px;z-index:5;--r:-2.04deg">
+        <div class="note__pin"></div><div class="note__shadow"></div>
+        <div class="note__body"><figure class="polaroid"><div class="polaroid__photo"><img src="/assets/about/me.jpg" alt="Me" width="360" height="480" draggable="false"></div><figcaption>Me!</figcaption></figure></div>
+      </div>
+      <div class="note" data-pos="344.9,326.6|344.9,326.6|115.9,374.9" style="width:151px;height:186px;z-index:6;--r:-1.41deg">
+        <div class="note__pin"></div><div class="note__shadow"></div>
+        <div class="note__body"><figure class="polaroid"><div class="polaroid__photo"><img src="/assets/about/crochet.jpg" alt="Crochet" width="360" height="480" draggable="false"></div><figcaption>Crochet</figcaption></figure></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tools">
+    <h2>Tools I use</h2>
+    <ul class="dock" id="dock">
+      <li><img src="/assets/about/tool-figma.png" alt="Figma" width="64" height="64"><span class="dock__label">Figma</span></li>
+      <li><img src="/assets/about/tool-photoshop.webp" alt="Photoshop" width="64" height="64"><span class="dock__label">Photoshop</span></li>
+      <li><img src="/assets/about/tool-illustrator.png" alt="Illustrator" width="64" height="64"><span class="dock__label">Illustrator</span></li>
+      <li><img src="/assets/about/tool-storybook.png" alt="Storybook" width="64" height="64"><span class="dock__label">Storybook</span></li>
+      <li><img src="/assets/about/tool-react.svg" alt="React" width="64" height="64"><span class="dock__label">React</span></li>
+      <li><img src="/assets/about/tool-github.svg" alt="GitHub" width="64" height="64"><span class="dock__label">GitHub</span></li>
+      <li><img src="/assets/about/tool-claude.png" alt="Claude" width="64" height="64"><span class="dock__label">Claude</span></li>
+      <li><img src="/assets/about/tool-jira.webp" alt="Jira" width="64" height="64"><span class="dock__label">Jira</span></li>
+      <li><img src="/assets/about/tool-maze.png" alt="Maze" width="64" height="64"><span class="dock__label">Maze</span></li>
+    </ul>
+  </section>
+
+  <section class="journey">
+    <div class="journey__head"><img src="/assets/about/journey-star.png" alt="" width="37" height="37"><h2>My Journey</h2></div>
+    <div class="journey__rows">
+      <div class="journey__row"><span>Product designer</span><span>Weir Motion Metrics</span><span>2022 - present</span></div>
+      <div class="journey__row"><span>Product design &amp; UI development intern</span><span>WEIR Moiton Metrics</span><span>Mar - Jul 2022</span></div>
+      <div class="journey__row"><span>Digital design &amp; development</span><span>British Columbia Institute of Technology</span><span>2020 - 2022</span></div>
+      <div class="journey__row"><span>Freelance web &amp; graphic designs</span><span>Helping the non-profit &amp; small businesses</span><span>2018 - present</span></div>
+      <div class="journey__row"><span>Studied fine arts and psychology</span><span>University of British Columbia</span><span>2018 – 2020</span></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer__top">
+    <h2><span>Thanks for stargazing ;)</span><span>Let's make something that shines!</span></h2>
+    <nav class="footer__links" aria-label="Contact">
+      <a href="mailto:leahma1208@gmail.com">Email</a>
+      <a href="https://drive.google.com/file/d/1mbTNnfmlfLtLd9d5lgKzDNdz5J9suIlD/view?usp=sharing" target="_blank" rel="noopener">Resume</a>
+      <a href="https://www.linkedin.com/in/leahma/" target="_blank" rel="noopener">LinkedIn</a>
+    </nav>
+  </div>
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <p class="copyright">Copyright 2026 by Leah Ma</p>
+</footer>
+
+<script src="/assets/site.js"></script>
+<script>
+(function () {
+  /* Mac-style dock magnification: hovered icon grows ~1.6x, neighbours taper off linearly. */
+  var dock = document.getElementById('dock');
+  if (!dock || !window.matchMedia('(hover: hover)').matches) return;
+  var items = [].slice.call(dock.children);
+  function base() { return parseFloat(getComputedStyle(dock).getPropertyValue('--icon')); }
+  function gap() { return parseFloat(getComputedStyle(dock).getPropertyValue('--gap')); }
+  function reset() { items.forEach(function (li) { li.style.width = li.style.height = ''; li.classList.remove('active'); }); }
+  dock.addEventListener('mousemove', function (e) {
+    var b = base(), range = 3 * (b + gap()), best = null, bestD = 1e9;
+    // measure from unscaled centres so the dock does not jitter as icons grow
+    var left = dock.getBoundingClientRect().left + 17;
+    items.forEach(function (li, i) {
+      var c = left + i * (b + gap()) + b / 2, d = Math.abs(e.clientX - c);
+      var s = 1 + 0.6 * Math.max(0, 1 - d / range);
+      li.style.width = li.style.height = (b * s) + 'px';
+      if (d < bestD) { bestD = d; best = li; }
+    });
+    items.forEach(function (li) { li.classList.toggle('active', li === best); });
+  });
+  dock.addEventListener('mouseleave', reset);
+})();
+</script>
+</body>
+</html>
