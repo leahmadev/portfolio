@@ -298,26 +298,33 @@
       ripple = { x: e.clientX - box.left, y: e.clientY - box.top, t: performance.now() };
       kick();
     }
+    // Shared by mouse and touch: move the "cursor", and drop a faint speck of stardust every ~70ms.
+    var lastTrail = 0;
+    function track(x, y, time) {
+      mx = x; my = y; kick();
+      if (time - lastTrail > 70) {
+        lastTrail = time;
+        var box = stars.getBoundingClientRect();
+        spark(x - box.left, y - box.top, Math.random() * 12 - 6, 8 + Math.random() * 12, 2 + Math.random() * 3, 500 + Math.random() * 300, 0.6);
+      }
+    }
+    function release() { mx = my = -1e4; lastStar = null; kick(); }
     if (canHover) {
       footer.addEventListener('mouseenter', startRipple);
-      var lastTrail = 0;
-      footer.addEventListener('mousemove', function (e) {
-        mx = e.clientX; my = e.clientY; kick();
-        // Stardust trail: a faint speck every ~70ms, drifting down a little as it fades.
-        if (e.timeStamp - lastTrail > 70) {
-          lastTrail = e.timeStamp;
-          var box = stars.getBoundingClientRect();
-          spark(e.clientX - box.left, e.clientY - box.top, Math.random() * 12 - 6, 8 + Math.random() * 12, 2 + Math.random() * 3, 500 + Math.random() * 300, 0.6);
-        }
-      });
-      footer.addEventListener('mouseleave', function () { mx = my = -1e4; lastStar = null; kick(); });
-    } else {
-      footer.addEventListener('pointerdown', function (e) {
-        startRipple(e);
-        var box = stars.getBoundingClientRect();
-        burst(e.clientX - box.left, e.clientY - box.top, 10, 50);
-      });
+      footer.addEventListener('mousemove', function (e) { track(e.clientX, e.clientY, e.timeStamp); });
+      footer.addEventListener('mouseleave', release);
     }
+    // Touch: the finger acts as the cursor. Tapping sends the ripple and a glitter burst, and
+    // dragging traces constellations. Listeners are passive so page scrolling is never blocked.
+    footer.addEventListener('touchstart', function (e) {
+      var t = e.touches[0], box = stars.getBoundingClientRect();
+      startRipple(t);
+      burst(t.clientX - box.left, t.clientY - box.top, 6, 40);
+      track(t.clientX, t.clientY, e.timeStamp);
+    }, { passive: true });
+    footer.addEventListener('touchmove', function (e) { var t = e.touches[0]; track(t.clientX, t.clientY, e.timeStamp); }, { passive: true });
+    footer.addEventListener('touchend', release, { passive: true });
+    footer.addEventListener('touchcancel', release, { passive: true });
   }
 
   var lastW = window.innerWidth;
