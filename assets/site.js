@@ -173,19 +173,27 @@
   buildStars();
 
   /* Stars react to the pointer in two ways:
-     - Proximity: stars near the cursor swell and glow, like a magnifying dock.
+     - Proximity: stars near the cursor swell and glow, like a magnifying dock, and drift away
+       from it on a spring, bouncing gently back into place once the cursor moves on.
      - Ripple: entering the footer (or tapping it) sends a wave outward from the pointer that
        briefly pops every star it passes, so visitors notice the stars respond.
      - Sparkle: a star that lights up flickers fast and throws off a little burst of glitter,
        and the cursor leaves a trail of stardust that drifts down and fades.
+     - Constellations: the cursor traces a path from star to star; each star it passes gets
+       joined to the previous one by a line that draws itself in, lingers, then fades.
      Each frame eases every star toward its target size; the loop stops once all have settled. */
   if (!reduceMotion) {
     var footer = stars.closest('.footer') || stars;
-    var RADIUS = 140, GROW = 1.3, MAX_PX = 34, mx = -1e4, my = -1e4, running = false, items = [];
+    var RADIUS = 140, GROW = 1.3, MAX_PX = 34, PUSH_R = 170, PUSH = 10, CATCH = 60, LINK_MAX = 240, DRAW = 300, HOLD = 1600, FADE = 900, lines = null, trail = [], lastStar = null, mx = -1e4, my = -1e4, running = false, items = [];
     var ripple = null, SPEED = 0.9, BAND = 55, POP = 0.6; // px per ms, wave thickness, pop strength
     function collect() {
+      // Line layer sits behind the stars; rebuilt with them because buildStars clears the field.
+      lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      lines.setAttribute('class', 'constellation');
+      stars.insertBefore(lines, stars.firstChild);
+      trail = []; lastStar = null;
       items = [].map.call(stars.querySelectorAll('.star'), function (el) {
-        return { el: el, x: parseFloat(el.style.left), y: parseFloat(el.style.top), k: 0, lit: false, fade: parseFloat(el.style.opacity) || 1,
+        return { el: el, x: parseFloat(el.style.left), y: parseFloat(el.style.top), k: 0, lit: false, ox: 0, oy: 0, vx: 0, vy: 0, fade: parseFloat(el.style.opacity) || 1,
           // Cap the hover size at about MAX_PX so big stars grow less than small ones.
           grow: Math.min(GROW, MAX_PX / parseFloat(el.style.width) - 1) };
       });
@@ -196,7 +204,7 @@
     // removed when done. Capped so a fast ripple across every star stays cheap.
     var SPARK = '<svg viewBox="0 0 10 10"><path fill="#fff" d="M5 0C5.2 3.6 6.4 4.8 10 5 6.4 5.2 5.2 6.4 5 10 4.8 6.4 3.6 5.2 0 5 3.6 4.8 4.8 3.6 5 0Z"/></svg>';
     var live = 0, MAX_SPARKS = 140;
-    function spark(x, y, dx, dy, size, ms) {
+    function spark(x, y, dx, dy, size, ms, alpha) {
       if (live >= MAX_SPARKS) return;
       var el = document.createElement('div');
       el.className = 'spark' + (Math.random() < 0.45 ? ' spark--dot' : '');
@@ -206,15 +214,15 @@
       live++;
       var spin = Math.random() * 180 - 90;
       el.animate([
-        { transform: 'translate(-50%, -50%) scale(0) rotate(0deg)', opacity: 1 },
-        { transform: 'translate(calc(-50% + ' + dx * 0.6 + 'px), calc(-50% + ' + dy * 0.6 + 'px)) scale(1) rotate(' + spin / 2 + 'deg)', opacity: 1, offset: 0.35 },
+        { transform: 'translate(-50%, -50%) scale(0) rotate(0deg)', opacity: alpha || 1 },
+        { transform: 'translate(calc(-50% + ' + dx * 0.6 + 'px), calc(-50% + ' + dy * 0.6 + 'px)) scale(1) rotate(' + spin / 2 + 'deg)', opacity: alpha || 1, offset: 0.35 },
         { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(0) rotate(' + spin + 'deg)', opacity: 0 }
       ], { duration: ms, easing: 'cubic-bezier(.2, .7, .3, 1)' }).onfinish = function () { el.remove(); live--; };
     }
     function burst(x, y, n, reach) {
       for (var i = 0; i < n; i++) {
         var a = Math.random() * Math.PI * 2, r = reach * (0.5 + Math.random() * 0.5);
-        spark(x, y, Math.cos(a) * r, Math.sin(a) * r, 4 + Math.random() * 6, 600 + Math.random() * 400);
+        spark(x, y, Math.cos(a) * r, Math.sin(a) * r, 3 + Math.random() * 4, 500 + Math.random() * 300, 0.8);
       }
     }
 
@@ -231,16 +239,58 @@
         }
         s.k += (t - s.k) * 0.2;
         if (Math.abs(t - s.k) > 0.002) moving = true; else s.k = t;
-        s.el.style.transform = 'translate(-50%, -50%) scale(' + (1 + s.grow * s.k) + ') rotate(' + (s.k * 20) + 'deg)';
+        // Push away from the cursor (strongest up close), measured from the star's home spot so
+        // it can't run away forever. A damped spring gives a soft overshoot on the way back.
+        var tx = 0, ty = 0;
+        if (d < PUSH_R) {
+          var f = Math.pow(1 - d / PUSH_R, 1.5) * PUSH, ux = d > 0.5 ? (s.x - px) / d : 1, uy = d > 0.5 ? (s.y - py) / d : 0;
+          tx = ux * f; ty = uy * f;
+        }
+        s.vx = (s.vx + (tx - s.ox) * 0.09) * 0.8; s.vy = (s.vy + (ty - s.oy) * 0.09) * 0.8;
+        s.ox += s.vx; s.oy += s.vy;
+        if (Math.abs(tx - s.ox) + Math.abs(ty - s.oy) + Math.abs(s.vx) + Math.abs(s.vy) > 0.05) moving = true;
+        else { s.ox = tx; s.oy = ty; s.vx = s.vy = 0; }
+        s.el.style.transform = 'translate(calc(-50% + ' + s.ox.toFixed(1) + 'px), calc(-50% + ' + s.oy.toFixed(1) + 'px)) scale(' + (1 + s.grow * s.k) + ') rotate(' + (s.k * 20) + 'deg)';
         // Lighting up: flicker fast and throw glitter. Hysteresis stops it re-firing on jitter.
-        if (!s.lit && s.k > 0.4) { s.lit = true; s.el.classList.add('lit'); burst(s.x, s.y, ripple && d >= RADIUS ? 3 : 7, 26 + s.k * 20); }
+        if (!s.lit && s.k > 0.4) { s.lit = true; s.el.classList.add('lit'); burst(s.x + s.ox, s.y + s.oy, ripple && d >= RADIUS ? 2 : 4, 18 + s.k * 12); }
         else if (s.lit && s.k < 0.15) { s.lit = false; s.el.classList.remove('lit'); }
         // Faded stars brighten to full as they light up, then dim back.
         if (s.fade < 1) s.el.style.opacity = s.fade + (1 - s.fade) * Math.min(1, s.k * 2.5);
         s.el.style.filter = s.k > 0.01 ? 'drop-shadow(0 0 ' + (s.k * 8) + 'px rgba(255, 244, 200, ' + (s.k * 0.9) + '))' : '';
       });
-      running = moving || !!ripple;
+      traceCursor(px, py, now);
+      drawLines(now);
+      running = moving || !!ripple || trail.length > 0;
       if (running) requestAnimationFrame(tick);
+    }
+    // When the cursor comes within CATCH px of a star, link it to the last star it caught.
+    // Stars too far apart start a fresh constellation instead of a long stray line.
+    function traceCursor(px, py, now) {
+      var best = null, bestD = CATCH;
+      items.forEach(function (s) {
+        var d = Math.hypot(s.x - px, s.y - py);
+        if (d < bestD) { bestD = d; best = s; }
+      });
+      if (!best || best === lastStar) return;
+      if (lastStar && Math.hypot(best.x - lastStar.x, best.y - lastStar.y) < LINK_MAX) {
+        var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        lines.appendChild(ln);
+        trail.push({ a: lastStar, b: best, t: now, el: ln });
+      }
+      lastStar = best;
+    }
+    // Each line grows from one star to the next, holds, then fades and is removed.
+    function drawLines(now) {
+      trail = trail.filter(function (seg) {
+        var age = now - seg.t;
+        if (age > DRAW + HOLD + FADE) { seg.el.remove(); return false; }
+        var ax = seg.a.x + seg.a.ox, ay = seg.a.y + seg.a.oy, bx = seg.b.x + seg.b.ox, by = seg.b.y + seg.b.oy;
+        var g = Math.min(1, age / DRAW); g = 1 - Math.pow(1 - g, 3);
+        seg.el.setAttribute('x1', ax.toFixed(1)); seg.el.setAttribute('y1', ay.toFixed(1));
+        seg.el.setAttribute('x2', (ax + (bx - ax) * g).toFixed(1)); seg.el.setAttribute('y2', (ay + (by - ay) * g).toFixed(1));
+        seg.el.style.opacity = (0.55 * (age < DRAW + HOLD ? 1 : 1 - (age - DRAW - HOLD) / FADE)).toFixed(3);
+        return true;
+      });
     }
     function kick() { if (!running) { running = true; requestAnimationFrame(tick); } }
     function startRipple(e) {
@@ -253,14 +303,14 @@
       var lastTrail = 0;
       footer.addEventListener('mousemove', function (e) {
         mx = e.clientX; my = e.clientY; kick();
-        // Stardust trail: a speck every ~35ms, drifting down and sideways as it fades.
-        if (e.timeStamp - lastTrail > 35) {
+        // Stardust trail: a faint speck every ~70ms, drifting down a little as it fades.
+        if (e.timeStamp - lastTrail > 70) {
           lastTrail = e.timeStamp;
           var box = stars.getBoundingClientRect();
-          spark(e.clientX - box.left, e.clientY - box.top, Math.random() * 24 - 12, 14 + Math.random() * 22, 3 + Math.random() * 5, 700 + Math.random() * 400);
+          spark(e.clientX - box.left, e.clientY - box.top, Math.random() * 12 - 6, 8 + Math.random() * 12, 2 + Math.random() * 3, 500 + Math.random() * 300, 0.6);
         }
       });
-      footer.addEventListener('mouseleave', function () { mx = my = -1e4; kick(); });
+      footer.addEventListener('mouseleave', function () { mx = my = -1e4; lastStar = null; kick(); });
     } else {
       footer.addEventListener('pointerdown', function (e) {
         startRipple(e);
