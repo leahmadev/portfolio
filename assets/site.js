@@ -84,6 +84,32 @@
     });
   }
 
+  /* ---------- Project images grow slightly on hover and shrink back on leave ----------
+     Driven by the Web Animations API rather than CSS so each direction starts from the
+     image's current size, even if the pointer leaves mid-animation. */
+  var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (canHover && !reduceMotion) {
+    document.querySelectorAll('.project__img img').forEach(function (img) {
+      var pulse = null;
+      var frame = img.parentElement;
+      frame.addEventListener('mouseenter', function () {
+        if (pulse) pulse.cancel();
+        pulse = img.animate(
+          [{ transform: getComputedStyle(img).transform }, { transform: 'scale(1.04)' }],
+          { duration: 400, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'forwards' }
+        );
+      });
+      frame.addEventListener('mouseleave', function () {
+        if (!pulse) return;
+        var current = getComputedStyle(img).transform;
+        pulse.cancel();
+        pulse = null;
+        img.animate([{ transform: current }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
+      });
+    });
+  }
+
   /* ---------- Footer star field ---------- */
   var stars = document.getElementById('stars');
   if (!stars) return;
@@ -106,24 +132,144 @@
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function buildStars() {
     stars.innerHTML = '';
-    var w = stars.clientWidth, h = stars.clientHeight, list = [];
-    TYPES.forEach(function (t) { for (var i = 0; i < t.n; i++) list.push(t); });
-    var count = w < 500 ? 10 : (w < 1000 ? 18 : list.length);
-    list = shuffle(list).slice(0, count);
-    var cols = Math.max(2, Math.round(Math.sqrt(count * w / h))), rows = Math.ceil(count / cols), cells = [];
-    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) cells.push([c, r]);
-    shuffle(cells);
-    list.forEach(function (t, i) {
-      var cw = w / cols, ch = h / rows;
-      var x = (cells[i][0] + 0.15 + Math.random() * 0.7) * cw, y = (cells[i][1] + 0.15 + Math.random() * 0.7) * ch;
-      var s = document.createElement('div');
-      s.className = 'star';
-      s.style.cssText = 'left:' + x + 'px;top:' + y + 'px';
-      s.innerHTML = '<svg viewBox="0 0 50 50" style="transform:rotate(' + t.rot + 'deg)">' + SHAPES[t.shape] + '</svg>';
-      stars.appendChild(s);
+    // Split the area into roughly square cells about CELL px wide and put exactly one star in
+    // each, nudged randomly inside its cell, so the field is evenly filled with no empty patches.
+    var w = stars.clientWidth, h = stars.clientHeight, CELL = w < 500 ? 100 : 125;
+    var cols = Math.max(2, Math.round(w / CELL)), rows = Math.max(2, Math.round(h / CELL));
+    var cw = w / cols, ch = h / rows, grid = [];
+    // The field covers the whole footer, so skip any star that would land on the text or links.
+    var base = stars.getBoundingClientRect(), PAD = 18;
+    var keepOut = [].map.call(stars.parentElement.querySelectorAll('.footer h2 span, .footer__links a, .copyright'), function (el) {
+      var b = el.getBoundingClientRect();
+      if (el.classList.contains('copyright')) { var mid = b.left + b.width / 2, half = 120; b = { left: mid - half, right: mid + half, top: b.top, bottom: b.bottom }; }
+      return { l: b.left - base.left - PAD, r: b.right - base.left + PAD, t: b.top - base.top - PAD, b: b.bottom - base.top + PAD };
     });
+    function covered(x, y) { return keepOut.some(function (k) { return x > k.l && x < k.r && y > k.t && y < k.b; }); }
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        // Pick a shape that differs from every neighbour already placed (left, and the three
+        // above), so no two stars of the same kind ever sit side by side.
+        var near = [grid[r * cols + c - 1], r && grid[(r - 1) * cols + c - 1], r && grid[(r - 1) * cols + c], r && grid[(r - 1) * cols + c + 1]];
+        if (c === 0) near[0] = near[1] = null;
+        if (c === cols - 1) near[3] = null;
+        var options = TYPES.filter(function (t) { return near.indexOf(t) === -1; });
+        var t = options[Math.floor(Math.random() * options.length)];
+        grid.push(t);
+        var x = (c + 0.15 + Math.random() * 0.7) * cw, y = (r + 0.15 + Math.random() * 0.7) * ch;
+        if (covered(x, y)) continue;
+        // Each star gets its own size and tilt. Sizes skew small (16-28px, the original is 24px).
+        var size = Math.round(16 + Math.pow(Math.random(), 1.5) * 12);
+        var tilt = t.rot + Math.round(Math.random() * 60 - 30);
+        var s = document.createElement('div');
+        s.className = 'star';
+        // About 40% of stars sit faded in the background for depth; the rest are full brightness.
+        var fade = Math.random() < 0.4 ? (0.3 + Math.random() * 0.35).toFixed(2) : 1;
+        s.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + size + 'px;height:' + size + 'px;opacity:' + fade;
+        s.innerHTML = '<svg viewBox="0 0 50 50" style="transform:rotate(' + tilt + 'deg);animation-duration:' + (2.5 + Math.random() * 3).toFixed(2) + 's;animation-delay:-' + (Math.random() * 5).toFixed(2) + 's">' + SHAPES[t.shape] + '</svg>';
+        stars.appendChild(s);
+      }
+    }
   }
   buildStars();
+
+  /* Stars react to the pointer in two ways:
+     - Proximity: stars near the cursor swell and glow, like a magnifying dock.
+     - Ripple: entering the footer (or tapping it) sends a wave outward from the pointer that
+       briefly pops every star it passes, so visitors notice the stars respond.
+     - Sparkle: a star that lights up flickers fast and throws off a little burst of glitter,
+       and the cursor leaves a trail of stardust that drifts down and fades.
+     Each frame eases every star toward its target size; the loop stops once all have settled. */
+  if (!reduceMotion) {
+    var footer = stars.closest('.footer') || stars;
+    var RADIUS = 140, GROW = 1.3, MAX_PX = 34, mx = -1e4, my = -1e4, running = false, items = [];
+    var ripple = null, SPEED = 0.9, BAND = 55, POP = 0.6; // px per ms, wave thickness, pop strength
+    function collect() {
+      items = [].map.call(stars.querySelectorAll('.star'), function (el) {
+        return { el: el, x: parseFloat(el.style.left), y: parseFloat(el.style.top), k: 0, lit: false, fade: parseFloat(el.style.opacity) || 1,
+          // Cap the hover size at about MAX_PX so big stars grow less than small ones.
+          grow: Math.min(GROW, MAX_PX / parseFloat(el.style.width) - 1) };
+      });
+    }
+    collect();
+
+    // Glitter: tiny dots and four-point sparkles animated with the Web Animations API and
+    // removed when done. Capped so a fast ripple across every star stays cheap.
+    var SPARK = '<svg viewBox="0 0 10 10"><path fill="#fff" d="M5 0C5.2 3.6 6.4 4.8 10 5 6.4 5.2 5.2 6.4 5 10 4.8 6.4 3.6 5.2 0 5 3.6 4.8 4.8 3.6 5 0Z"/></svg>';
+    var live = 0, MAX_SPARKS = 140;
+    function spark(x, y, dx, dy, size, ms) {
+      if (live >= MAX_SPARKS) return;
+      var el = document.createElement('div');
+      el.className = 'spark' + (Math.random() < 0.45 ? ' spark--dot' : '');
+      if (el.className === 'spark') el.innerHTML = SPARK;
+      el.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + size + 'px;height:' + size + 'px';
+      stars.appendChild(el);
+      live++;
+      var spin = Math.random() * 180 - 90;
+      el.animate([
+        { transform: 'translate(-50%, -50%) scale(0) rotate(0deg)', opacity: 1 },
+        { transform: 'translate(calc(-50% + ' + dx * 0.6 + 'px), calc(-50% + ' + dy * 0.6 + 'px)) scale(1) rotate(' + spin / 2 + 'deg)', opacity: 1, offset: 0.35 },
+        { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(0) rotate(' + spin + 'deg)', opacity: 0 }
+      ], { duration: ms, easing: 'cubic-bezier(.2, .7, .3, 1)' }).onfinish = function () { el.remove(); live--; };
+    }
+    function burst(x, y, n, reach) {
+      for (var i = 0; i < n; i++) {
+        var a = Math.random() * Math.PI * 2, r = reach * (0.5 + Math.random() * 0.5);
+        spark(x, y, Math.cos(a) * r, Math.sin(a) * r, 4 + Math.random() * 6, 600 + Math.random() * 400);
+      }
+    }
+
+    function tick(now) {
+      var box = stars.getBoundingClientRect(), px = mx - box.left, py = my - box.top, moving = false;
+      var front = ripple ? (now - ripple.t) * SPEED : -1;
+      if (ripple && front > Math.hypot(box.width, box.height) + BAND * 2) ripple = null;
+      items.forEach(function (s) {
+        var d = Math.hypot(s.x - px, s.y - py);
+        var t = d < RADIUS ? Math.pow(1 - d / RADIUS, 2) : 0;
+        if (ripple) {
+          var off = Math.hypot(s.x - ripple.x, s.y - ripple.y) - front;
+          t = Math.max(t, POP * Math.exp(-(off * off) / (BAND * BAND)));
+        }
+        s.k += (t - s.k) * 0.2;
+        if (Math.abs(t - s.k) > 0.002) moving = true; else s.k = t;
+        s.el.style.transform = 'translate(-50%, -50%) scale(' + (1 + s.grow * s.k) + ') rotate(' + (s.k * 20) + 'deg)';
+        // Lighting up: flicker fast and throw glitter. Hysteresis stops it re-firing on jitter.
+        if (!s.lit && s.k > 0.4) { s.lit = true; s.el.classList.add('lit'); burst(s.x, s.y, ripple && d >= RADIUS ? 3 : 7, 26 + s.k * 20); }
+        else if (s.lit && s.k < 0.15) { s.lit = false; s.el.classList.remove('lit'); }
+        // Faded stars brighten to full as they light up, then dim back.
+        if (s.fade < 1) s.el.style.opacity = s.fade + (1 - s.fade) * Math.min(1, s.k * 2.5);
+        s.el.style.filter = s.k > 0.01 ? 'drop-shadow(0 0 ' + (s.k * 8) + 'px rgba(255, 244, 200, ' + (s.k * 0.9) + '))' : '';
+      });
+      running = moving || !!ripple;
+      if (running) requestAnimationFrame(tick);
+    }
+    function kick() { if (!running) { running = true; requestAnimationFrame(tick); } }
+    function startRipple(e) {
+      var box = stars.getBoundingClientRect();
+      ripple = { x: e.clientX - box.left, y: e.clientY - box.top, t: performance.now() };
+      kick();
+    }
+    if (canHover) {
+      footer.addEventListener('mouseenter', startRipple);
+      var lastTrail = 0;
+      footer.addEventListener('mousemove', function (e) {
+        mx = e.clientX; my = e.clientY; kick();
+        // Stardust trail: a speck every ~35ms, drifting down and sideways as it fades.
+        if (e.timeStamp - lastTrail > 35) {
+          lastTrail = e.timeStamp;
+          var box = stars.getBoundingClientRect();
+          spark(e.clientX - box.left, e.clientY - box.top, Math.random() * 24 - 12, 14 + Math.random() * 22, 3 + Math.random() * 5, 700 + Math.random() * 400);
+        }
+      });
+      footer.addEventListener('mouseleave', function () { mx = my = -1e4; kick(); });
+    } else {
+      footer.addEventListener('pointerdown', function (e) {
+        startRipple(e);
+        var box = stars.getBoundingClientRect();
+        burst(e.clientX - box.left, e.clientY - box.top, 10, 50);
+      });
+    }
+  }
+
   var lastW = window.innerWidth;
-  window.addEventListener('resize', function () { if (Math.abs(window.innerWidth - lastW) > 80) { lastW = window.innerWidth; buildStars(); } });
+  window.addEventListener('resize', function () { if (Math.abs(window.innerWidth - lastW) > 80) { lastW = window.innerWidth; buildStars(); if (typeof collect === "function") collect(); } });
 })();
